@@ -20,14 +20,14 @@
     <string name="finish">Поехали</string>
 
     //getstart
-    <string name="autorization">Войти</string>
-    <string name="registration">Зарегистрироваться</string>
+    <string name="sign_in">Войти</string>
+    <string name="sign_up">Зарегистрироваться</string>
 
     //autorization
-    <string name="sign_in">Войдите в аккаунт</string>
+    <string name="sign_in_">Войдите в аккаунт</string>
     <string name="sign_in_des">Пожалуйста, введите свои данные</string>
 
-    <string name="sign_in_">Войти</string>
+
     <string name="sign_in_g">Войти через Google</string>
     <string name="forgotten_password"> Забыли пароль?</string>
 

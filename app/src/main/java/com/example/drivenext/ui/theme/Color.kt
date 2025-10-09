@@ -7,3 +7,4 @@ val white = Color(0xFFFFFFFF)
 val purple = Color(0xFF2A1246)
 
 val lightgray = Color(0xFFE4E7EC)
+val gray = Color(0xFF808080)
