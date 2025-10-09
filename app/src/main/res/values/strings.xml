@@ -3,6 +3,12 @@
     <string name="app_name">DriveNext</string>
     <string name="slogan">Поможем найти твою следующую поездку</string>
 
+    //no_connection
+    <string name="no_con">Нет подключения к интернету</string>
+    <string name="no_con_des">Проверьте подключение и повторите попытку</string>
+    <string name="reload">Повторить попытку</string>
+
+
     //onboarding
     <string name="greet1">Аренда автомобилей</string>
     <string name="greet_1">Открой для себя удобный и доступный способ передвижения</string>
