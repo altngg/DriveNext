@@ -1,4 +1,46 @@
 <resources>
+    //splashscreen
     <string name="app_name">DriveNext</string>
     <string name="slogan">Поможем найти твою следующую поездку</string>
+
+    //onboarding
+    <string name="greet1">Аренда автомобилей</string>
+    <string name="greet_1">Открой для себя удобный и доступный способ передвижения</string>
+    <string name="greet2">Безопасно и удобно</string>
+    <string name="greet_2">Арендуй автомобиль и наслождайся его удобством</string>
+    <string name="greet3">Лучшие предложения</string>
+    <string name="greet_3">Выбирай понравившиеся среди сотен доступных автомобилей</string>
+    <string name="skip">Пропустить</string>
+    <string name="finish">Поехали</string>
+
+    //getstart
+    <string name="autorization">Войти</string>
+    <string name="registration">Зарегистрироваться</string>
+
+    //autorization
+    <string name="sign_in">Войдите в аккаунт</string>
+    <string name="sign_in_des">Пожалуйста, введите свои данные</string>
+
+    <string name="sign_in_">Войти</string>
+    <string name="sign_in_g">Войти через Google</string>
+    <string name="forgotten_password"> Забыли пароль?</string>
+
+    <string name="registration_title">Создать аккаунта</string>
+    <string name="confirm_password_hint">Повторите пароль</string>
+    <string name="terms_agreement">Я соглашаюсь с условиями обслуживания и политикой конфиденциальности</string>
+
+    //congrats
+    <string name="name_congrats">Пользуйтесь с удовлольствием</string>
+    <string name="congrats">Поздравляем</string>
+    <string name="congrast_des">Вы успешно зарегистрировались. Обработка ваших персональных данных займет около двух часов. Спасибо за ожидание</string>
+
+    //common
+    <string name="cont">Далее</string>
+    <string name="mail">Электронная почта</string>
+    <string name="mail_sign"> Введите электронную почту</string>
+    <string name="password">Пароль</string>
+    <string name="password_sign">Введите пароль</string>
+
+
+
 </resources>
