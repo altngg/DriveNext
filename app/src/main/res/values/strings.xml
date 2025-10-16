@@ -31,9 +31,37 @@
     <string name="sign_in_g">Войти через Google</string>
     <string name="forgotten_password"> Забыли пароль?</string>
 
-    <string name="registration_title">Создать аккаунта</string>
-    <string name="confirm_password_hint">Повторите пароль</string>
-    <string name="terms_agreement">Я соглашаюсь с условиями обслуживания и политикой конфиденциальности</string>
+    <string name="reg_title">Создать аккаунт</string>
+
+    <string name="terms_agreement">Я согласен с условиями обслуживания и политикой конфиденциальности</string>
+
+    <string name="signup_pass_title1">Придумайте пароль</string>
+    <string name="signup_pass_title2">Повторите пароль</string>
+
+    <string name="signup_surname_title">Фамилия</string>
+    <string name="signup_surname">Введите фамилию</string>
+
+    <string name="signup_name_title">Имя</string>
+    <string name="signup_name">Введите имя</string>
+
+    <string name="signup_patr_title">Отчество</string>
+    <string name="signup_patr">Введите отчество</string>
+
+    <string name="signup_date_title">Дата рождения</string>
+
+    <string name="signup_sex_title">Пол</string>
+    <string name="male">Мужской</string>
+    <string name="female">Женский</string>
+    
+    <string name="datev_title">Дата выдачи</string>
+
+    <string name="photo_desc">Добавление фотографии поможет владельцам и арендаторам узнать друг друга, когда они будут забирать машину</string>
+
+    <string name="dl_num">Номер водительского удостоверения</string>
+    <string name="upload">Загрузить фото</string>
+    <string name="passp_upload">Загрузите фото паспорта</string>
+    <string name="dl_upload">Загрузите фото водительского удостоверения</string>
+
 
     //congrats
     <string name="name_congrats">Пользуйтесь с удовлольствием</string>
