@@ -21,6 +21,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,7 +34,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.drivenext.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.drivenext.ui.theme.gray
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.drivenext.presentation.domain.model.SignUpValidationEvent
+import com.example.drivenext.presentation.viewmodel.SignUp1ViewModel
 import com.example.drivenext.ui.theme.purple
 import com.example.drivenext.ui.theme.white
 
@@ -39,7 +44,26 @@ import com.example.drivenext.ui.theme.white
 fun SignUpScreen1(
     navigateToSignUp2: () -> Unit,
     navigateBack: () -> Unit,
+    viewModel: SignUp1ViewModel = hiltViewModel()
 ){
+
+    val signUpData by viewModel.signupData.collectAsState()
+    val validationSignUpResult by viewModel.validationSignUpResult.collectAsState()
+    val signUpValidationEvent by viewModel.signUpValidationEvent.collectAsState()
+
+    LaunchedEffect(signUpValidationEvent) {
+        when (signUpValidationEvent){
+            is SignUpValidationEvent.Success -> {
+                navigateToSignUp2()
+                viewModel.clearValidationEvent()
+            }
+            is SignUpValidationEvent.Error -> {
+                viewModel.clearValidationEvent()
+            }
+            else -> {}
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -94,10 +118,29 @@ fun SignUpScreen1(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         OutlinedTextField(
-                            value = stringResource(R.string.mail_sign),
-                            onValueChange = { },
-                            placeholder = { Text(text = stringResource(id = R.string.mail_sign), color = Color.Gray) },
-                            modifier = Modifier.fillMaxWidth().height(45.dp),
+                            value = signUpData.email,
+                            onValueChange = viewModel::onEmailChange,
+                            placeholder = {
+                                Text(
+                                    text = stringResource(id = R.string.mail_sign),
+                                    color = Color.Gray,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            isError = validationSignUpResult.emailError != null,
+                            supportingText = {
+                                if (validationSignUpResult.emailError != null){
+                                    Text(
+                                        text = validationSignUpResult.emailError!!,
+                                        color = Color.Red,
+                                    )
+                                }
+                            },
+                            
                         )
                     }
 
@@ -111,17 +154,27 @@ fun SignUpScreen1(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         OutlinedTextField(
-                            value = stringResource(R.string.password_sign),
-                            onValueChange = { },
+                            value = signUpData.password,
+                            onValueChange = viewModel::onPasswordChange,
                             placeholder = {Text(text = stringResource(R.string.password_sign), color = Color.Gray)},
-                            modifier = Modifier.fillMaxWidth().height(45.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
                             trailingIcon = {
                                 Image(
                                     painter = painterResource(R.drawable.visible),
                                     contentDescription = "Visible icon",
                                     modifier = Modifier.size(15.dp)
                                 )
-                            }
+                            },
+                            isError = validationSignUpResult.passwordError !=null,
+                            supportingText = {
+                                if (validationSignUpResult.passwordError != null){
+                                    Text(
+                                        text = validationSignUpResult.passwordError!!,
+                                        color = Color.Red,
+                                    )
+                                }
+                            },
                         )
                     }
 
@@ -134,17 +187,27 @@ fun SignUpScreen1(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         OutlinedTextField(
-                            value = stringResource(R.string.password_sign),
-                            onValueChange = { },
+                            value = signUpData.confirmPassword,
+                            onValueChange = viewModel::onConfirmPasswordChange,
                             placeholder = {Text(text = stringResource(R.string.password_sign), color = Color.Gray)},
-                            modifier = Modifier.fillMaxWidth().height(45.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
                             trailingIcon = {
                                 Image(
                                     painter = painterResource(R.drawable.visible),
                                     contentDescription = "Visible icon",
                                     modifier = Modifier.size(15.dp)
                                 )
-                            }
+                            },
+                            isError = validationSignUpResult.confirmPasswordError != null,
+                            supportingText = {
+                                if (validationSignUpResult.confirmPasswordError != null) {
+                                    Text(
+                                        text = validationSignUpResult.confirmPasswordError!!,
+                                        color = Color.Red,
+                                    )
+                                }
+                            },
                         )
                     }
 
@@ -155,8 +218,8 @@ fun SignUpScreen1(
                         modifier = Modifier.height(40.dp)
                     ){
                         Checkbox(
-                            checked = false,
-                            onCheckedChange = { },
+                            checked = signUpData.acceptTerms,
+                            onCheckedChange = viewModel::onAcceptTermsChange,
                             modifier = Modifier.size(20.dp),
                         )
 
@@ -169,13 +232,20 @@ fun SignUpScreen1(
                         )
                     }
 
+                    if (validationSignUpResult.termsError != null) {
+                        Text(
+                            text = validationSignUpResult.termsError!!,
+                            color = Color.Red,
+                        )
+                    }
+
                 }
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = { navigateToSignUp2() },
+                onClick = { viewModel.signup(navigateToSignUp2) },
                 modifier = Modifier
                     .size(width = 350.dp, height = 50.dp)
                     .background(

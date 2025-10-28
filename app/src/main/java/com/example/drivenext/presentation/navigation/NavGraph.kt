@@ -1,10 +1,15 @@
 package com.example.drivenext.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.example.drivenext.presentation.screens.AuthorizationScreen
+import com.example.drivenext.presentation.screens.NoConnectionScreen
 import com.example.drivenext.presentation.screens.OnboardingScreen
 import com.example.drivenext.presentation.screens.SplashScreen
 import com.example.drivenext.presentation.screens.authorization.CongratsScreen
@@ -12,10 +17,34 @@ import com.example.drivenext.presentation.screens.authorization.LogInScreen
 import com.example.drivenext.presentation.screens.authorization.SignUpScreen1
 import com.example.drivenext.presentation.screens.authorization.SignUpScreen2
 import com.example.drivenext.presentation.screens.authorization.SignUpScreen3
+import com.example.drivenext.presentation.viewmodel.ConnectionViewModel
+
 
 @Composable
 fun NavGraph() {
     val navController = rememberNavController()
+    val connectionViewModel: ConnectionViewModel = hiltViewModel()
+
+    val hasInternet by connectionViewModel.connectionState.collectAsState()
+
+    LaunchedEffect(hasInternet) {
+        if (!hasInternet){
+            if (navController.currentDestination?.route != "NoConnectionScreen"){
+                navController.navigate("NoConnectionScreen"){
+                    popUpTo("SplashScreen"){inclusive = false}
+                }
+            }
+        } else {
+            if (navController.currentDestination?.route == "NoConnectionScreen"){
+                navController.navigate("AuthorizationScreen"){
+                    popUpTo("NoConnectionScreen"){inclusive = true}
+                }
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        connectionViewModel.checkConnection()
+    }
 
     NavHost(
         navController = navController,
@@ -25,8 +54,11 @@ fun NavGraph() {
         composable("SplashScreen") {
             SplashScreen (
                 onSplashFinished = {
-                    navController.navigate("OnboardingScreen"){
-                        popUpTo("SplashScreen") { inclusive = true }
+                    connectionViewModel.checkConnection()
+                    if (connectionViewModel.connectionState.value){
+                        navController.navigate("OnboardingScreen"){
+                            popUpTo("SplashScreen") {inclusive = true}
+                        }
                     }
                 }
             )
@@ -52,8 +84,11 @@ fun NavGraph() {
         composable("OnboardingScreen"){
             OnboardingScreen(
                 navigateToAuthorization = {
-                    navController.navigate("AuthorizationScreen"){
-                        popUpTo("OnboardingScreen") {inclusive = true}
+                    connectionViewModel.checkConnection()
+                    if (connectionViewModel.connectionState.value){
+                        navController.navigate("AuthorizationScreen"){
+                            popUpTo("OnboardingScreen") {inclusive = true}
+                        }
                     }
                 }
             )
@@ -99,7 +134,7 @@ fun NavGraph() {
         //signup3
         composable("SignUpScreen3"){
             SignUpScreen3(
-                navigateToCongratsScreen = {
+                navigateToCongrats = {
                     navController.navigate("CongratsScreen")
                 },
                 navigateBack = {
@@ -113,6 +148,15 @@ fun NavGraph() {
             CongratsScreen(
                 toNextScreen = {
                     navController.navigate("AuthorizationScreen")
+                }
+            )
+        }
+
+        //no connection
+        composable("NoConnectionScreen"){
+            NoConnectionScreen(
+                onRetry = {
+                    connectionViewModel.refreshConnection()
                 }
             )
         }

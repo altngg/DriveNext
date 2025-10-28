@@ -23,8 +23,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,16 +37,38 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.drivenext.ui.theme.purple
 import com.example.drivenext.ui.theme.white
 import com.example.drivenext.R
+import com.example.drivenext.presentation.viewmodel.LogInViewModel
 import com.example.drivenext.ui.theme.gray
+import com.example.drivenext.presentation.domain.model.LogInValidationEvent
 
 @Composable
 fun LogInScreen(
     navigateToSignUp: () -> Unit,
     navigateToMain: () -> Unit,
+    viewModel: LogInViewModel = hiltViewModel()
 ) {
+    val logInData by viewModel.logInData.collectAsState()
+    val validationResult by viewModel.validationResult.collectAsState()
+    val logInValidationEvent by viewModel.logInValidationEvent.collectAsState()
+
+    LaunchedEffect(logInValidationEvent) {
+        when (logInValidationEvent) {
+            is LogInValidationEvent.Success -> {
+                navigateToMain()
+                viewModel.clearValidationEvent()
+            }
+            is LogInValidationEvent.Error -> {
+                viewModel.clearValidationEvent()
+            }
+            else -> {}
+        }
+    }
+
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -98,11 +124,20 @@ fun LogInScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         OutlinedTextField(
-                            value = TextFieldValue(""),
-                            onValueChange = { },
+                            value = logInData.email,
+                            onValueChange = viewModel::onEmailChange,
                             placeholder = { Text(stringResource(R.string.mail_sign), color = gray) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
+                            isError = validationResult.emailError !=null,
+                            supportingText = {
+                                if (validationResult.emailError != null){
+                                    Text(
+                                        text = validationResult.emailError!!,
+                                        color = Color.Red,
+                                    )
+                                }
+                            },
                         )
                     }
 
@@ -116,8 +151,8 @@ fun LogInScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         OutlinedTextField(
-                            value = TextFieldValue(""),
-                            onValueChange = { },
+                            value = logInData.password,
+                            onValueChange = viewModel::onPasswordChange,
                             placeholder = { Text(stringResource(R.string.password_sign), color = gray) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
@@ -127,7 +162,16 @@ fun LogInScreen(
                                     contentDescription = "Visible icon",
                                     modifier = Modifier.size(15.dp)
                                 )
-                            }
+                            },
+                            isError = validationResult.passError != null,
+                            supportingText = {
+                                if (validationResult.passError != null) {
+                                    Text(
+                                        text = validationResult.passError!!,
+                                        color = Color.Red,
+                                    )
+                                }
+                            },
                         )
                     }
 
@@ -162,6 +206,12 @@ fun LogInScreen(
                             textAlign = TextAlign.Center,
                         )
                     }
+
+                    if (validationResult.isSuccess){
+                        Text(
+                            text = "заполнение валидно"
+                        )
+                    }
                     Spacer(modifier = Modifier.height(15.dp))
 
                     // google login
@@ -170,7 +220,8 @@ fun LogInScreen(
                         modifier = Modifier
                             .size(width = 350.dp, height = 50.dp),
                         colors = ButtonDefaults.buttonColors(
-                            contentColor = white,
+                            containerColor = Color.Transparent,
+                            contentColor = Color(0xFF1A1A1A),
                         ),
                         border = BorderStroke(1.dp, gray),
                         shape = RoundedCornerShape(14.dp),

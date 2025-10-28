@@ -22,26 +22,49 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.drivenext.R
+import com.example.drivenext.presentation.domain.model.SignUpValidationEvent
+import com.example.drivenext.presentation.viewmodel.SignUp3ViewModel
 import com.example.drivenext.ui.theme.*
 import com.example.drivenext.ui.theme.purple
 
 @Composable
 fun SignUpScreen3(
-    navigateToCongratsScreen: () -> Unit,
+    navigateToCongrats: () -> Unit,
     navigateBack: () -> Unit,
+    viewModel: SignUp3ViewModel = hiltViewModel()
 ) {
+
+    val signUpData by viewModel.signupData.collectAsState()
+    val validationSignUpResult by viewModel.validationSignUpResult.collectAsState()
+    val signUpValidationEvent by viewModel.signUpValidationEvent.collectAsState()
+
+    LaunchedEffect(signUpValidationEvent) {
+        when (signUpValidationEvent) {
+            is SignUpValidationEvent.Success -> {
+                navigateToCongrats()
+                viewModel.clearValidationEvent()
+            }
+            is SignUpValidationEvent.Error -> {
+                viewModel.clearValidationEvent()
+            }
+            else -> {}
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -144,13 +167,23 @@ fun SignUpScreen3(
                             Spacer(modifier = Modifier.height(4.dp))
 
                             OutlinedTextField(
-                                value = TextFieldValue(""),
-                                onValueChange = { },
+                                value = signUpData.driverID,
+                                onValueChange = viewModel::onDriverIDChange,
+                                shape = RoundedCornerShape(14.dp),
                                 placeholder = { Text("0000000000",
                                     color = Color.Gray,
                                     modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.fillMaxWidth(),
-                                singleLine = true
+                                singleLine = true,
+                                isError = validationSignUpResult.driverIDError != null,
+                                supportingText = {
+                                    if (validationSignUpResult.driverIDError != null) {
+                                        Text(
+                                            text = validationSignUpResult.driverIDError!!,
+                                            color = Color.Red,
+                                        )
+                                    }
+                                },
                             )
                         }
 
@@ -165,20 +198,31 @@ fun SignUpScreen3(
                             Spacer(modifier = Modifier.height(4.dp))
 
                             OutlinedTextField(
-                                value = TextFieldValue(""),
-                                onValueChange = { },
+                                value = signUpData.driverIDIssueDate,
+                                onValueChange = viewModel::onIDIssueDateChange,
+                                shape = RoundedCornerShape(14.dp),
                                 placeholder = { Text("DD/MM/YYYY",
                                     color = Color.Gray,
                                     modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
+
                                 leadingIcon = {
                                     Image(
                                         painter = painterResource(id = R.drawable.calendar),
                                         contentDescription = "Calendar icon",
                                         modifier = Modifier.size(20.dp)
                                     )
-                                }
+                                },
+                                isError = validationSignUpResult.driverIDIssueDateError != null,
+                                supportingText = {
+                                    if (validationSignUpResult.driverIDIssueDateError != null) {
+                                        Text(
+                                            text = validationSignUpResult.driverIDIssueDateError!!,
+                                            color = Color.Red,
+                                        )
+                                    }
+                                },
                             )
                         }
 
@@ -252,7 +296,7 @@ fun SignUpScreen3(
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = {navigateToCongratsScreen()},
+                onClick = {viewModel.signup(navigateToCongrats)},
                 modifier = Modifier
                     .size(width = 350.dp, height = 50.dp)
                     .background(
@@ -275,7 +319,7 @@ fun SignUpScreen3(
 @Composable
 fun SignUpScreen3Preview() {
     SignUpScreen3(
-        navigateToCongratsScreen = {},
+        navigateToCongrats = {},
         navigateBack = {},
     )
 }
