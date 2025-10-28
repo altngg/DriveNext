@@ -96,7 +96,7 @@ fun CongratsScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = {},
+                onClick = { toNextScreen()},
                 modifier = Modifier
                     .size(width = 350.dp, height = 50.dp)
                     .background(

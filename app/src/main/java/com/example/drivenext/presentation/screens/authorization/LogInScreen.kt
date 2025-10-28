@@ -41,6 +41,7 @@ import com.example.drivenext.ui.theme.gray
 @Composable
 fun LogInScreen(
     navigateToSignUp: () -> Unit,
+    navigateToMain: () -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -147,7 +148,7 @@ fun LogInScreen(
                 ) {
                     // login
                     TextButton(
-                        onClick = {},
+                        onClick = { navigateToMain()},
                         modifier = Modifier
                             .size(width = 350.dp, height = 50.dp)
                             .background(
@@ -214,5 +215,6 @@ fun LogInScreen(
 fun LogInScreenPreview() {
     LogInScreen(
         navigateToSignUp = {},
+        navigateToMain = {},
     )
 }

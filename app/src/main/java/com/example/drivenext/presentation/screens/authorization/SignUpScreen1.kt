@@ -2,6 +2,7 @@ package com.example.drivenext.presentation.screens.authorization
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import com.example.drivenext.ui.theme.white
 @Composable
 fun SignUpScreen1(
     navigateToSignUp2: () -> Unit,
+    navigateBack: () -> Unit,
 ){
     Box(
         modifier = Modifier
@@ -65,7 +67,7 @@ fun SignUpScreen1(
                     Image(
                         painter = painterResource(id = R.drawable.left_arrow),
                         contentDescription = "Left arrow",
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(20.dp).clickable(onClick = {navigateBack()})
                     )
 
                     Text(
@@ -173,7 +175,7 @@ fun SignUpScreen1(
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = {},
+                onClick = { navigateToSignUp2() },
                 modifier = Modifier
                     .size(width = 350.dp, height = 50.dp)
                     .background(
@@ -181,7 +183,7 @@ fun SignUpScreen1(
                     ),
             ) {
                 Text(
-                    text = stringResource(R.string.sign_in),
+                    text = stringResource(R.string.cont),
                     color = white,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
@@ -196,6 +198,7 @@ fun SignUpScreen1(
 @Composable
 fun SignUpScreen1Preview() {
     SignUpScreen1(
-        navigateToSignUp2 = {}
+        navigateToSignUp2 = {},
+        navigateBack = {},
     )
 }
