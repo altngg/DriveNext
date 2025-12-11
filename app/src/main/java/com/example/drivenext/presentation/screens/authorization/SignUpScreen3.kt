@@ -41,6 +41,15 @@ import com.example.drivenext.presentation.domain.model.SignUpValidationEvent
 import com.example.drivenext.presentation.viewmodel.SignUp3ViewModel
 import com.example.drivenext.ui.theme.*
 import com.example.drivenext.ui.theme.purple
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.drivenext.presentation.domain.model.ImagePickerEvent
+import com.example.drivenext.presentation.util.rememberImagePicker
+import kotlinx.coroutines.delay
 
 @Composable
 fun SignUpScreen3(
@@ -52,6 +61,32 @@ fun SignUpScreen3(
     val signUpData by viewModel.signupData.collectAsState()
     val validationSignUpResult by viewModel.validationSignUpResult.collectAsState()
     val signUpValidationEvent by viewModel.signUpValidationEvent.collectAsState()
+    val imagePickerEvent by viewModel.imagePickerEvent.collectAsState()
+
+    var showSnackbar by remember { mutableStateOf(false) }
+    var snackbarMessage by remember { mutableStateOf("") }
+
+    val imagePicker = rememberImagePicker(
+        onImageSelected = { uri ->
+            if (uri != null) {
+                viewModel.onPFPChange(uri)
+            }
+        },
+        onPermissionDenied = {
+            snackbarMessage = "Для выбора фото необходимо разрешение на доступ к галерее"
+            showSnackbar = true
+        }
+    )
+
+    LaunchedEffect(imagePickerEvent) {
+        when (imagePickerEvent) {
+            is ImagePickerEvent.PickImage -> {
+                imagePicker.pickImage()
+                viewModel.clearImagePickerEvent()
+            }
+            else -> {}
+        }
+    }
 
     LaunchedEffect(signUpValidationEvent) {
         when (signUpValidationEvent) {
@@ -63,6 +98,31 @@ fun SignUpScreen3(
                 viewModel.clearValidationEvent()
             }
             else -> {}
+        }
+    }
+    if (showSnackbar) {
+        LaunchedEffect(showSnackbar) {
+            delay(3000)
+            showSnackbar = false
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                color = Color(0xFF323232),
+            ) {
+                Text(
+                    text = snackbarMessage,
+                    color = Color.White,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         }
     }
 
@@ -123,16 +183,28 @@ fun SignUpScreen3(
                             Box(
                                 modifier = Modifier
                                     .size(100.dp)
-                                    .clip(CircleShape),
+                                    .clip(CircleShape)
+                                    .clickable{ viewModel.triggerImagePicker() },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.pfp),
-                                    contentDescription = "Profile photo",
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(CircleShape)
-                                )
+                                if (signUpData.pfp != null) {
+                                    AsyncImage(
+                                        model = signUpData.pfp,
+                                        contentDescription = "Profile photo",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.pfp),
+                                        contentDescription = "Profile photo placeholder",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
+                                    )
+                                }
                             }
                             Image(
                                 painter = painterResource(id = R.drawable.add_pfp),

@@ -1,7 +1,9 @@
 package com.example.drivenext.presentation.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.drivenext.presentation.domain.model.ImagePickerEvent
 import com.example.drivenext.presentation.domain.model.SignUpData
 import com.example.drivenext.presentation.domain.model.SignUpValidationEvent
 import com.example.drivenext.presentation.domain.model.ValidationSignUpResult
@@ -15,6 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
 
+
 @HiltViewModel
 class SignUp3ViewModel @Inject constructor() : ViewModel() {
 
@@ -24,7 +27,19 @@ class SignUp3ViewModel @Inject constructor() : ViewModel() {
     val validationSignUpResult: StateFlow<ValidationSignUpResult> = _validationSignUpResult.asStateFlow()
     private val _signupValidationEvent = MutableStateFlow<SignUpValidationEvent?>(null)
     val signUpValidationEvent: StateFlow<SignUpValidationEvent?> = _signupValidationEvent.asStateFlow()
+    private val _imagePickerEvent = MutableStateFlow<ImagePickerEvent?>(null)
+    val imagePickerEvent: StateFlow<ImagePickerEvent?> = _imagePickerEvent.asStateFlow()
 
+    fun clearImagePickerEvent() {
+        _imagePickerEvent.value = null
+    }
+    fun triggerImagePicker() {
+        _imagePickerEvent.value = ImagePickerEvent.PickImage
+    }
+
+    fun onPFPChange(uri: Uri) {
+        _signupData.value = _signupData.value.copy(pfp = uri)
+    }
     fun onDriverIDChange(driverID: String) {
         _signupData.value = _signupData.value.copy(driverID = driverID)
         clearDriverIDError()
@@ -34,14 +49,7 @@ class SignUp3ViewModel @Inject constructor() : ViewModel() {
         clearIDIssueDateError()
     }
 
-    //    fun onUploadDriverIDChange(uploaded: Boolean) {
-//        _signupData.value = _signupData.value.copy(uploadDriverID = uploaded)
-//        clearUploadDriverIDError()
-//    }
-//    fun onUploadPassportChange(uploadPassport: Boolean) {
-//        _signupData.value = _signupData.value.copy(uploadPassport = uploadPassport)
-//        clearUploadPassportError()
-//    }
+
 
     fun validateData() : Boolean {
         val data = _signupData.value

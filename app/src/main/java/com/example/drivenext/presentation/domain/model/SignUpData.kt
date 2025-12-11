@@ -1,11 +1,14 @@
 package com.example.drivenext.presentation.domain.model
 
+import android.net.Uri
+
 data class SignUpData(
     val email: String = "",
     val password: String = "",
     val confirmPassword: String = "",
     val acceptTerms: Boolean = false,
 
+    val pfp: Uri? = null,
     val surname: String = "",
     val name: String = "",
     val lastName: String = "",
@@ -37,4 +40,8 @@ data class ValidationSignUpResult(
 sealed class SignUpValidationEvent {
     object Success : SignUpValidationEvent()
     data class Error(val message: String) : SignUpValidationEvent()
+}
+
+sealed class ImagePickerEvent {
+    object PickImage : ImagePickerEvent()
 }
